@@ -1,0 +1,98 @@
+[
+{
+"kind": "img",
+"name": "01-hero",
+"w": 1400,
+"h": 1343
+},
+{
+"kind": "video",
+"name": "02-finish-a-deck-loop",
+"w": 1440,
+"h": 900
+},
+{
+"kind": "img",
+"name": "03-overview",
+"w": 1400,
+"h": 832
+},
+{
+"kind": "img",
+"name": "04-problem",
+"w": 1400,
+"h": 1147
+},
+{
+"kind": "img",
+"name": "05-ux-architecture",
+"w": 1400,
+"h": 1483
+},
+{
+"kind": "img",
+"name": "06-key-flows",
+"w": 1400,
+"h": 1361
+},
+{
+"kind": "img",
+"name": "07-trainee-home",
+"w": 1400,
+"h": 1314
+},
+{
+"kind": "img",
+"name": "08-viewer",
+"w": 1400,
+"h": 1383
+},
+{
+"kind": "img",
+"name": "09-phones",
+"w": 1400,
+"h": 1297
+},
+{
+"kind": "img",
+"name": "10-motivation",
+"w": 1400,
+"h": 1466
+},
+{
+"kind": "img",
+"name": "11-trainer-analytics",
+"w": 1400,
+"h": 1509
+},
+{
+"kind": "video",
+"name": "12-analytics-loop",
+"w": 1440,
+"h": 900
+},
+{
+"kind": "img",
+"name": "13-people-and-editor",
+"w": 1400,
+"h": 1871
+},
+{
+"kind": "img",
+"name": "14-design-system",
+"w": 1400,
+"h": 1075
+},
+{
+"kind": "img",
+"name": "15-under-the-hood",
+"w": 1400,
+"h": 1076
+},
+{
+"kind": "img",
+"name": "16-closing",
+"w": 1400,
+"h": 712
+}
+]

@@ -12,7 +12,12 @@ const LINKS = [
   { href: "#contact", label: "Contact" },
 ];
 
-export default function Nav() {
+type Props = {
+  /** "/" on other pages, so the section links go back to the home page */
+  base?: string;
+};
+
+export default function Nav({ base = "" }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
@@ -54,7 +59,7 @@ export default function Nav() {
       }}
     >
       <nav className="container-x flex items-center justify-between py-4">
-        <a href="#top" className="group flex items-center gap-2.5 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
+        <a href={base || "#top"} className="group flex items-center gap-2.5 font-[family-name:var(--font-display)] text-lg font-bold tracking-tight">
           <Logo className="h-8 w-8 text-[color:var(--ink)] transition-transform group-hover:scale-105" />
           <span>
             Youssf<span className="grad-text">.</span>
@@ -67,7 +72,7 @@ export default function Nav() {
             return (
               <a
                 key={l.href}
-                href={l.href}
+                href={base + l.href}
                 aria-current={isActive ? "true" : undefined}
                 className={`rounded-full px-4 py-2 text-sm transition-colors ${
                   isActive
@@ -111,7 +116,7 @@ export default function Nav() {
             {LINKS.map((l) => (
               <a
                 key={l.href}
-                href={l.href}
+                href={base + l.href}
                 onClick={() => setOpen(false)}
                 className="rounded-lg px-3 py-2 text-[color:var(--text-dim)] hover:bg-[color:var(--paper-2)] hover:text-[color:var(--ink)]"
               >

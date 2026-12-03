@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Shipped } from "@/data/shipped";
 
 type Props = {
@@ -37,15 +38,26 @@ export default function ShippedCard({ item, flip = false }: Props) {
             ))}
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href={item.live.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[color:var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--accent-press)]"
-            >
-              {item.live.label}
-              <span aria-hidden>↗</span>
-            </a>
+            {item.caseStudy && (
+              <Link
+                href={item.caseStudy.href}
+                className="inline-flex items-center gap-2 rounded-full bg-[color:var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--accent-press)]"
+              >
+                {item.caseStudy.label}
+                <span aria-hidden>→</span>
+              </Link>
+            )}
+            {item.live && (
+              <a
+                href={item.live.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[color:var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--accent-press)]"
+              >
+                {item.live.label}
+                <span aria-hidden>↗</span>
+              </a>
+            )}
             {item.code?.map((c) => (
               <a
                 key={c.href}

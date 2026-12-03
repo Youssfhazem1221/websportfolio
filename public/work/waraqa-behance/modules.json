@@ -1,0 +1,134 @@
+[
+{
+"kind": "img",
+"name": "01-hero",
+"w": 1400,
+"h": 1898
+},
+{
+"kind": "video",
+"name": "02-opening-loop",
+"w": 1440,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "03-overview",
+"w": 1400,
+"h": 1507
+},
+{
+"kind": "img",
+"name": "04-buying-problem",
+"w": 1400,
+"h": 2161
+},
+{
+"kind": "img",
+"name": "05-the-audit",
+"w": 1400,
+"h": 2621
+},
+{
+"kind": "img",
+"name": "06-before-after",
+"w": 1400,
+"h": 4084
+},
+{
+"kind": "img",
+"name": "07-brand-system",
+"w": 1400,
+"h": 4730
+},
+{
+"kind": "img",
+"name": "08-two-directions",
+"w": 1400,
+"h": 2204
+},
+{
+"kind": "video",
+"name": "09-language-switch-loop",
+"w": 1440,
+"h": 1080
+},
+{
+"kind": "video",
+"name": "10-shop-filters-loop",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "11-product-page",
+"w": 1400,
+"h": 2107
+},
+{
+"kind": "video",
+"name": "12-paper-guide-loop",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "13-bag-checkout",
+"w": 1400,
+"h": 4055
+},
+{
+"kind": "video",
+"name": "14-checkout-loop",
+"w": 1440,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "15-receipt-moment",
+"w": 1400,
+"h": 1663
+},
+{
+"kind": "img",
+"name": "16-phone-set",
+"w": 1400,
+"h": 2201
+},
+{
+"kind": "img",
+"name": "17-desktop-set",
+"w": 1400,
+"h": 1652
+},
+{
+"kind": "img",
+"name": "18-crm",
+"w": 1400,
+"h": 2550
+},
+{
+"kind": "video",
+"name": "19-crm-loop",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "20-real-world",
+"w": 1400,
+"h": 2779
+},
+{
+"kind": "video",
+"name": "21-not-found-loop",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "22-closing",
+"w": 1400,
+"h": 1352
+}
+]

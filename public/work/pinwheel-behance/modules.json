@@ -1,0 +1,98 @@
+[
+{
+"kind": "img",
+"name": "01-hero",
+"w": 1400,
+"h": 2018
+},
+{
+"kind": "video",
+"name": "02-opening-film",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "03-overview",
+"w": 1400,
+"h": 2210
+},
+{
+"kind": "img",
+"name": "04-problem",
+"w": 1400,
+"h": 1826
+},
+{
+"kind": "img",
+"name": "05-rebrand",
+"w": 1400,
+"h": 1912
+},
+{
+"kind": "img",
+"name": "06-naming",
+"w": 1400,
+"h": 1527
+},
+{
+"kind": "img",
+"name": "07-the-mark",
+"w": 1400,
+"h": 1881
+},
+{
+"kind": "img",
+"name": "08-colour-and-type",
+"w": 1400,
+"h": 2134
+},
+{
+"kind": "video",
+"name": "09-ask-ai",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "10-principles",
+"w": 1400,
+"h": 1680
+},
+{
+"kind": "video",
+"name": "11-ai-proposes-you-apply",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "12-design-system",
+"w": 1400,
+"h": 2328
+},
+{
+"kind": "video",
+"name": "13-one-next-done",
+"w": 1920,
+"h": 1080
+},
+{
+"kind": "img",
+"name": "14-motion",
+"w": 1400,
+"h": 1528
+},
+{
+"kind": "img",
+"name": "15-under-the-hood",
+"w": 1400,
+"h": 1447
+},
+{
+"kind": "img",
+"name": "16-thanks",
+"w": 1400,
+"h": 1278
+}
+]

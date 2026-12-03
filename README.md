@@ -7,13 +7,15 @@ Personal portfolio: shipped products, design case studies, and live GitHub repos
 | Live | https://youssfhazem.pages.dev (Cloudflare Pages, project `youssfhazem`) |
 | Mirrors | websportfolio.vercel.app and youssfhazem.vercel.app still build from `main`; their canonical tag points at the Cloudflare address |
 | Stack | Next.js 16 static export (App Router), React 19, Tailwind CSS 4, Framer Motion, three.js |
-| Deploy | `npm run deploy`: builds `out/` and uploads it with Wrangler (`wrangler.jsonc`) |
+| Deploy | `npm run deploy`: builds `out/` and uploads it with Wrangler (`wrangler.jsonc`), plus the one function in `functions/` |
 
 ## Where the content lives
 
 | Section | Source | To change it |
 |---|---|---|
-| Shipped products (Waraqa, MiniBus Egypt) | `src/data/shipped.ts` + images in `public/work/<slug>/` | Add an entry; screenshots as `.webp`; deploy |
+| Shipped products (Waraqa, Pinwheel, Revibe Training Hub, MiniBus Egypt) | `src/data/shipped.ts` + images in `public/work/<slug>/` | Add an entry; screenshots as `.webp`; deploy. `caseStudy` links a page on this site |
+| Case studies (`/waraqa`, `/pinwheel`, `/revibe`) | `src/app/<slug>/page.tsx` + its images in `public/work/` and videos in `public/media/` | Edit the page; deploy. The unshipped `/hq` page lives on the local branch `hq-case-study` |
+| Video byte ranges | `functions/media/[[path]].js` (a Pages Function, only for `/media/*`) | Nothing: it lets Safari on iPhone play anything in `public/media/` |
 | Design case studies | `src/data/projects.ts` + `public/work/<slug>/NN.webp` | Add an entry with its Behance link; deploy |
 | GitHub section | **GitHub itself**, read by `src/lib/github.ts` | See below, no code change and no deploy |
 | Name, links, CV | `src/lib/site.ts`, `public/Youssf-Hazem-CV.pdf` | Edit the constants; deploy |

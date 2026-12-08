@@ -3,9 +3,17 @@ import { ImageResponse } from "next/og";
 // Rendered once at build time (the site is a static export).
 export const dynamic = "force-static";
 
-export const alt = "Youssf Hazem — Product analyst who designs & builds";
+export const alt = "Youssf Hazem, data analyst and GenAI engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+// Same seeded pile as the hero, so the card looks like the page it links to
+function dots() {
+  let s = 7;
+  const r = () => ((s = (s * 1664525 + 1013904223) % 4294967296), s / 4294967296);
+  const g = () => (r() + r() + r() + r() - 2) / 2;
+  return Array.from({ length: 420 }, () => ({ x: 600 + g() * 440, y: 400 + g() * 150 }));
+}
 
 export default function OpengraphImage() {
   return new ImageResponse(
@@ -17,54 +25,33 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#f4f2ec",
-          padding: 76,
+          background: "#f2f2f0",
+          color: "#111113",
+          padding: 72,
           fontFamily: "sans-serif",
+          position: "relative",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ width: 30, height: 30, background: "#1b45e0", borderRadius: 7 }} />
-          <div style={{ fontSize: 26, letterSpacing: 3, color: "#57555f" }}>
-            YOUSSF HAZEM · CAIRO, EGYPT
-          </div>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            fontSize: 78,
-            fontWeight: 800,
-            color: "#16151c",
-            lineHeight: 1.04,
-            letterSpacing: -2,
-          }}
-        >
-          <div style={{ display: "flex" }}>
-            I turn
-            <span style={{ color: "#1b45e0", margin: "0 20px" }}>data</span>
-            into
-          </div>
-          <div style={{ display: "flex" }}>products people</div>
-          <div style={{ display: "flex" }}>actually use.</div>
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ fontSize: 30, color: "#57555f" }}>
-            Product analyst who designs &amp; builds
-          </div>
+        {dots().map((d, i) => (
           <div
+            key={i}
             style={{
-              display: "flex",
-              fontSize: 24,
-              color: "#fff",
-              background: "#16151c",
-              padding: "10px 22px",
-              borderRadius: 999,
+              position: "absolute",
+              left: d.x,
+              top: d.y,
+              width: 7,
+              height: 7,
+              borderRadius: 7,
+              background: i % 21 === 0 ? "#d93a1f" : "rgba(17,17,19,0.8)",
             }}
-          >
-            Portfolio
-          </div>
+          />
+        ))}
+        <div style={{ display: "flex", fontSize: 76, lineHeight: 1.04, letterSpacing: -2.5, maxWidth: 900 }}>
+          2,000 support messages, and the 93 the AI got wrong
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28 }}>
+          <div style={{ display: "flex" }}>Youssf Hazem</div>
+          <div style={{ display: "flex", color: "#6b6b72" }}>Data analyst and GenAI engineer, Cairo</div>
         </div>
       </div>
     ),

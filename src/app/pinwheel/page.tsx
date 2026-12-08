@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
+import Contact from "@/components/site/Contact";
 import BehanceScroll, { type BehanceModule } from "@/components/BehanceScroll";
 import { SITE } from "@/lib/site";
 import modules from "../../../public/work/pinwheel-behance/modules.json";
@@ -50,10 +50,10 @@ const ALT: Record<string, string> = {
 export default function PinwheelCaseStudy() {
   return (
     <>
-      <Nav base="/" />
+      <Header />
       <main>
         <BehanceScroll
-          eyebrow="Case study · Product, brand, UI · 2026"
+          eyebrow="Case study, Product, brand, UI, 2026"
           title="Pinwheel"
           lede="A calm workspace on top of plain Markdown files in your own GitHub. It reads every note you keep, draws every file as a view, and turns AI answers into changes you approve. I designed and built it in 12 days as the tool I run my own projects with, then rebranded it in a day: violet is the field, tangerine is the moment, and the pinwheel only spins while the AI works."
           links={[{ label: "App code", href: "https://github.com/Youssfhazem1221/hq-app" }]}
@@ -64,7 +64,7 @@ export default function PinwheelCaseStudy() {
           alt={(n) => ALT[n] ?? "Pinwheel case study board"}
         />
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

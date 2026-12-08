@@ -1,56 +1,17 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------ */
-/*  Ink & Cobalt — light editorial. One accent, no gradients.         */
-/* ------------------------------------------------------------------ */
+/* One neutral ramp, one typeface, one accent that only marks what the AI got wrong
+   (and the thing you are pointing at). */
 :root {
-  /* surfaces */
-  --paper: #f4f2ec;
-  --paper-2: #eceae2;
-  --card: #ffffff;
-
-  /* ink */
-  --ink: #16151c;
-  --ink-dim: #57555f;
-  --ink-faint: #918f9b;
-
-  /* the one accent */
-  --accent: #1b45e0;
-  --accent-press: #1233a8;
-  --accent-tint: #e7ebfb;
-
-  /* functional */
-  --green: #1e9e5a;
-
-  --line: rgba(22, 21, 28, 0.12);
-  --line-strong: rgba(22, 21, 28, 0.22);
-
-  /* ---- legacy token names remapped to the new system so existing
-          markup keeps working with the new palette ---- */
-  --bg: var(--paper);
-  --bg-soft: var(--card);
-  --surface: var(--card);
-  --surface-2: var(--paper-2);
-  --border: var(--line);
-  --border-strong: var(--line-strong);
-  --text: var(--ink);
-  --text-dim: var(--ink-dim);
-  --text-faint: var(--ink-faint);
-
-  --pink: var(--accent);
-  --pink-soft: var(--accent);
-  --violet: var(--accent);
-  --violet-soft: var(--accent);
-  --cyan: var(--accent);
-  --amber: var(--ink);
-  --lime: var(--green);
-
-  /* "gradients" are now solid — buttons/clipped-text render as flat color */
-  --grad-hot: var(--accent);
-  --grad-warm: var(--ink);
-  --grad-cool: var(--accent);
-
-  --maxw: 1120px;
+  --bg: #f2f2f0;
+  --ink: #111113;
+  --muted: #6b6b72;
+  --line: rgba(17, 17, 19, 0.12);
+  --line-strong: rgba(17, 17, 19, 0.24);
+  --hover: rgba(17, 17, 19, 0.035);
+  --accent: #d93a1f;
+  /* the accent as text: 5.6 to 1 on --bg */
+  --accent-ink: #b8321b;
 }
 
 * {
@@ -60,105 +21,130 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-@media (pointer: fine) {
-  body.custom-cursor-active,
-  body.custom-cursor-active a,
-  body.custom-cursor-active button {
-    cursor: none;
-  }
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--accent);
-  color: #fff;
+  background: var(--ink);
+  color: var(--bg);
 }
 
-/* Accessible keyboard focus */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 :focus:not(:focus-visible) {
   outline: none;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                           */
-/* ------------------------------------------------------------------ */
-.container-x {
-  width: 100%;
-  max-width: var(--maxw);
-  margin-inline: auto;
+.mono {
+  font-family: var(--mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the page gutter, shared by every section so left edges line up */
+.gutter {
   padding-inline: 1.5rem;
 }
-
-/* solid-color "clipped" text — reads as flat accent / ink */
-.grad-text {
-  color: var(--accent);
-}
-.grad-text-warm {
-  color: var(--ink);
+@media (min-width: 768px) {
+  .gutter {
+    padding-inline: 2.5rem;
+  }
 }
 
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(22, 21, 28, 0.04), 0 8px 24px -16px rgba(22, 21, 28, 0.18);
+/* text links: a hairline that turns ink on hover */
+.link {
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 1px;
+  transition: border-color 150ms;
+}
+.link:hover {
+  border-color: var(--ink);
 }
 
-/* framed container with a crisp accent hairline */
-.grad-border {
-  position: relative;
-  border-radius: 18px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(22, 21, 28, 0.04), 0 20px 50px -30px rgba(27, 69, 224, 0.35);
+/* ---- Motion. One curve everywhere: fast out of the gate, soft landing. ---- */
+:root {
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.grad-border::before {
-  content: "";
+
+/* anything you press gives a little */
+.press {
+  transition: transform 120ms var(--out), color 150ms, border-color 150ms;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* the hero headline swaps its second half one word at a time */
+.word {
+  display: inline-block;
+  animation: word-in 320ms var(--out) both;
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.22em);
+  }
+}
+
+.fade {
+  animation: fade-in 260ms var(--out) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* one underline that slides between the hero tabs */
+.tab-bar {
   position: absolute;
   left: 0;
-  top: 22px;
-  bottom: 22px;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--accent);
+  top: 0;
+  height: 1px;
+  background: var(--ink);
+  pointer-events: none;
+  transition: transform 200ms var(--out), width 200ms var(--out);
 }
 
-@keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+/* ---- The dot. One dot is one of something, on every part of the site. ---- */
+.dots {
+  --r: calc(var(--step) * 0.3);
+  background-image: radial-gradient(circle at center, currentColor 0 var(--r), transparent calc(var(--r) + 0.5px));
+  background-size: var(--step) var(--step);
 }
-
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
+/* rows are uncovered top to bottom the first time the figure scrolls into view */
+.dots-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 900ms var(--out);
 }
-
-/* Marquee */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 32s linear infinite;
+.dots-reveal[data-on="true"] {
+  clip-path: inset(0 0 0 0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .marquee-track { animation: none; }
+  html {
+    scroll-behavior: auto;
+  }
+  .word,
+  .fade {
+    animation: none;
+  }
+  .tab-bar,
+  .press,
+  .dots-reveal {
+    transition: none;
+  }
+  .dots-reveal {
+    clip-path: none;
+  }
 }

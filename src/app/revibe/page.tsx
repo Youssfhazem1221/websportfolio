@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
+import Contact from "@/components/site/Contact";
 import BehanceScroll, { type BehanceModule } from "@/components/BehanceScroll";
 import { SITE } from "@/lib/site";
 import modules from "../../../public/work/revibe-behance/modules.json";
@@ -51,10 +51,10 @@ const ALT: Record<string, string> = {
 export default function RevibeCaseStudy() {
   return (
     <>
-      <Nav base="/" />
+      <Header />
       <main>
         <BehanceScroll
-          eyebrow="Case study · Internal tool at Revibe · 2026"
+          eyebrow="Case study, Internal tool at Revibe, 2026"
           title="Revibe Training Hub"
           lede="An internal training hub I designed and built for Revibe's teams, from the UX architecture to the code. Trainers upload a deck once, trainees read it as a clean slideshow on desktop or phone, and every page they view is tracked. Ratings, badges and certificates keep people moving, and analytics show trainers where the gaps are. Every person and deck shown is sample data."
           links={[]}
@@ -65,7 +65,7 @@ export default function RevibeCaseStudy() {
           alt={(n) => ALT[n] ?? "Revibe Training Hub case study board"}
         />
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

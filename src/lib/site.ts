@@ -5,8 +5,10 @@ export const SITE_URL =
 
 export const SITE = {
   name: "Youssf Hazem",
-  role: "Product analyst who designs & builds",
-  tagline: "I turn data into products people actually use.",
+  role: "Data analyst and GenAI engineer",
+  tagline: "Data analyst and GenAI engineer in Cairo. I analyse the data, design the interface and build the product.",
+  // who is talking, in two sentences. Every page layout opens with some form of this.
+  intro: "I answered customer support tickets before I analysed them. Now I measure what AI does with them, and design and build the tools around it.",
   location: "Cairo, Egypt",
   email: "youssf.hazem1331@gmail.com",
   whatsapp: "https://wa.me/201069237525",

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Nav from "@/components/Nav";
-import Footer from "@/components/Footer";
+import Header from "@/components/site/Header";
+import Contact from "@/components/site/Contact";
 import BehanceScroll, { type BehanceModule } from "@/components/BehanceScroll";
 import { SITE } from "@/lib/site";
 import modules from "../../../public/work/waraqa-behance/modules.json";
@@ -57,13 +57,13 @@ const ALT: Record<string, string> = {
 export default function WaraqaCaseStudy() {
   return (
     <>
-      <Nav base="/" />
+      <Header />
       <main>
         <BehanceScroll
-          eyebrow="Case study · My own store · 2026"
+          eyebrow="Case study, My own store, 2026"
           title={
             <>
-              Waraqa <span lang="ar" className="font-sans normal-case">ورقة</span>
+              Waraqa <span lang="ar" >ورقة</span>
             </>
           }
           lede="My sketchbook store, made in Cairo and built to read right to left or left to right. I checked every screen in Arabic and English, on phone and desktop, then reworked the details that make a bilingual store feel native: one digit system per language, mixed-direction text that keeps its order, real Arabic plurals, and a cash-on-delivery checkout."
@@ -78,7 +78,7 @@ export default function WaraqaCaseStudy() {
           alt={(n) => ALT[n] ?? "Waraqa case study board"}
         />
       </main>
-      <Footer />
+      <Contact />
     </>
   );
 }

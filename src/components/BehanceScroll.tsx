@@ -25,43 +25,23 @@ type Props = {
 export default function BehanceScroll({ eyebrow, title, lede, links, img, media, modules, bg, alt }: Props) {
   return (
     <>
-      <section className="pt-28 pb-10 md:pt-36 md:pb-14">
-        <div className="container-x">
-          <Link
-            href="/#work"
-            className="inline-flex items-center gap-2 text-sm text-[color:var(--ink-dim)] transition-colors hover:text-[color:var(--accent)]"
-          >
-            <span aria-hidden>←</span> All work
-          </Link>
-          <div className="mt-8 flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-[3px] bg-[color:var(--accent)]" />
-            <span className="text-xs uppercase tracking-[0.18em] text-[color:var(--ink-dim)]">{eyebrow}</span>
-          </div>
-          <h1 className="mt-4 font-[family-name:var(--font-display)] text-6xl font-black uppercase leading-[0.9] tracking-tight md:text-8xl">
-            {title}
-          </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[color:var(--ink-dim)]">{lede}</p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            {links.map((l, i) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={
-                  i === 0
-                    ? "inline-flex items-center gap-2 rounded-full bg-[color:var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:var(--accent-press)]"
-                    : "inline-flex items-center gap-2 rounded-full border border-[color:var(--line-strong)] px-5 py-2.5 text-sm font-semibold transition-colors hover:border-[color:var(--accent)] hover:text-[color:var(--accent)]"
-                }
-              >
-                {l.label} <span aria-hidden>↗</span>
-              </a>
-            ))}
-          </div>
+      <section className="gutter pb-12 pt-28 md:pt-36">
+        <Link href="/#work" className="link text-[15px]">
+          All work
+        </Link>
+        <p className="mt-10 text-[15px] text-[color:var(--muted)]">{eyebrow}</p>
+        <h1 className="mt-3 text-[clamp(2.75rem,8vw,6.5rem)] font-medium leading-none tracking-[-0.04em]">{title}</h1>
+        <p className="mt-6 max-w-[62ch] text-[17px] leading-relaxed text-[color:var(--muted)]">{lede}</p>
+        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link">
+              {l.label}
+            </a>
+          ))}
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1400px] overflow-hidden md:rounded-t-2xl" style={{ background: bg }}>
+      <div className="mx-auto max-w-[1400px] mb-24 overflow-hidden" style={{ background: bg }}>
         {modules.map((m, i) =>
           m.kind === "video" ? (
             <LoopVideo

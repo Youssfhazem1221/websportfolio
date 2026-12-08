@@ -119,6 +119,13 @@ export const MASKS = {
   twins: mask((r) => r[3] === 0 && mixups.some(([k]) => k === `${r[2]}>${r[6]}`)),
 };
 
+// The reader that shows messages by itself is choosier than a visitor who points at one:
+// it skips the messages that swear, and prefers the ones without an unfilled placeholder
+// such as [Order Number]. Pointing at a dot still shows any message as it is.
+const RUDE = /\b(fuck|goddamn|damn|bloody|shit|bitch|crap|bastard|piss)/i;
+export const POLITE = mask((r) => !RUDE.test(r[0]));
+export const TIDY = mask((r) => !RUDE.test(r[0]) && !/[[\]{}]/.test(r[0]));
+
 // Small seeded generator so the "inbox pile" looks the same on every load
 function rng(seed: number) {
   let s = seed;

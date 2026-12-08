@@ -4,6 +4,7 @@ import SortedHero from "./SortedHero";
 import Plates from "./Plates";
 import { Experience, Figures, Tools } from "./About";
 import Repos from "./Repos";
+import Rise from "./Rise";
 import Contact from "./Contact";
 import type { Repo } from "@/lib/github";
 
@@ -21,6 +22,7 @@ export default function HomePage({ repos, home = false }: { repos: Repo[] | null
         <SortedHero
           heading="h2"
           arrive={false}
+          autoplay
           intro="Your turn. The same 2,000 messages without the guide: change the sort, point at one, or drag a box around a few and watch where they go"
           className="min-h-[100svh] pb-6 pt-24"
         />
@@ -33,22 +35,24 @@ export default function HomePage({ repos, home = false }: { repos: Repo[] | null
             <Figures />
           </div>
           <div className="mt-20 grid gap-x-8 gap-y-16 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
-            <div>
+            <Rise>
               <h2 className={LABEL}>Experience</h2>
               <div className="mt-4">
                 <Experience />
               </div>
-            </div>
-            <div>
+            </Rise>
+            <Rise delay={90}>
               <h2 className={LABEL}>Works with</h2>
               <div className="mt-4">
                 <Tools />
               </div>
-            </div>
+            </Rise>
           </div>
         </section>
 
-        <Repos initial={repos} />
+        <Rise>
+          <Repos initial={repos} />
+        </Rise>
       </main>
       <Contact />
     </>

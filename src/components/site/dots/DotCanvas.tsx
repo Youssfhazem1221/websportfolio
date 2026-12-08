@@ -4,9 +4,11 @@
 // Every page that shows the messages uses this: it owns motion, pointing and picking,
 // and reports what you point at or pick so the page can say it in words.
 // Canvas only, no filters, and the frame loop stops as soon as the dots settle.
+// Two things keep it alive between sorts: a lens under the mouse, and a reader that
+// hops from message to message while nobody is pointing (a CSS-moved marker, no redraws).
 
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { N, ROWS, SCATTER, VIEWS, layout, num, summarise, type Picked, type Row } from "./data";
+import { N, POLITE, ROWS, SCATTER, TIDY, VIEWS, layout, num, summarise, type Picked, type Row } from "./data";
 
 const INK = "17,17,19";
 const ACCENT = "217,58,31";
@@ -14,6 +16,12 @@ const DURATION = 760;
 const WAVE = 260;
 const ARRIVE = 900;
 const FOCUS = 320;
+// the lens: how fast it opens, and how much it magnifies at its centre (1 + gain)
+const LENS = 180;
+const LENS_GAIN = 1.1;
+// the reader: time on each message, and how long a tapped dot holds the line before it carries on
+const HOP = 2400;
+const HOLD = 6000;
 const ease = (t: number) => 1 - Math.pow(1 - t, 4);
 
 export type DotCanvasHandle = { clear: () => void };
@@ -26,6 +34,9 @@ type Props = {
   focus?: Uint8Array | null;
   /** the first paint drops the dots in from above */
   arrive?: boolean;
+  /** while nobody is pointing, a marker reads one message after another and reports each */
+  scan?: boolean;
+  onScan?: (row: Row) => void;
   onHover?: (row: Row | null) => void;
   onPicked?: (picked: Picked | null) => void;
   /** sizes the whole block; it must end up with a height */
@@ -39,6 +50,8 @@ export default function DotCanvas({
   interactive = "full",
   focus,
   arrive = false,
+  scan = false,
+  onScan,
   onHover,
   onPicked,
   className = "",
@@ -47,8 +60,15 @@ export default function DotCanvas({
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const marker = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ W: 0, H: 0 });
   const L = useMemo(() => (size.W && size.H ? layout(VIEWS[view], size.W, size.H) : null), [view, size]);
+
+  // The callbacks the reader calls later, kept current without restarting it
+  const said = useRef({ onScan, onHover });
+  useEffect(() => {
+    said.current = { onScan, onHover };
+  });
 
   // Animation state lives in a ref so pointer moves and frames never re-render React
   const S = useRef({
@@ -56,6 +76,8 @@ export default function DotCanvas({
     from: new Float32Array(N * 2),
     to: new Float32Array(N * 2),
     delay: new Float32Array(N),
+    // where each dot is drawn this frame (x, y, radius): the same as `cur` unless the lens is open
+    disp: new Float32Array(N * 3),
     sel: new Uint8Array(N),
     selN: 0,
     mix: 0, // how far the unpicked dots have stepped back, 0 to 1
@@ -72,11 +94,27 @@ export default function DotCanvas({
     H: 0,
     raf: 0,
     hover: -1,
+    hoverAt: 0,
     ready: false,
     view: -1,
     down: null as null | { x: number; y: number },
     brush: null as null | { x: number; y: number; w: number; h: number },
+    // the mouse, and how far the lens under it is open (0 to 1)
+    px: 0,
+    py: 0,
+    inside: false,
+    lens: 0,
+    lensFrom: 0,
+    lensTo: 0,
+    lensStart: 0,
+    // the reader's marker is on screen
+    marked: false,
+    calm: false,
   });
+
+  useEffect(() => {
+    S.current.calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
 
   const draw = useCallback(() => {
     const s = S.current;
@@ -86,6 +124,30 @@ export default function DotCanvas({
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, s.W, s.H);
+
+    // Where each dot is drawn. Under the lens the dots near the pointer spread out and grow,
+    // the ones towards its rim close up again, and the dot right under the pointer stays put.
+    // The curve meets the untouched dots smoothly, so the lens has no hard edge.
+    const D = s.disp;
+    const a = LENS_GAIN * s.lens;
+    const R = Math.max(64, Math.min(120, Math.min(s.W, s.H) * 0.26));
+    for (let i = 0; i < N; i++) {
+      let x = s.cur[i * 2], y = s.cur[i * 2 + 1], r = s.r;
+      if (a > 0.001) {
+        const dx = x - s.px, dy = y - s.py;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R * R) {
+          const t = Math.sqrt(d2) / R;
+          const u = 1 - t;
+          x = s.px + dx * (1 + a * u * u);
+          y = s.py + dy * (1 + a * u * u);
+          r = s.r * (1 + a * u * (1 - 3 * t));
+        }
+      }
+      D[i * 3] = x;
+      D[i * 3 + 1] = y;
+      D[i * 3 + 2] = r;
+    }
 
     // Four kinds of dot: tagged right or wrong, each either in focus or stepped back.
     // The accent only ever means "the AI got this one wrong".
@@ -105,9 +167,9 @@ export default function DotCanvas({
       for (let i = 0; i < N; i++) {
         const k = (s.flag > 0 && ROWS[i][3] === 0 ? 2 : 0) + (split && !s.sel[i] ? 1 : 0);
         if (k !== kind) continue;
-        const x = s.cur[i * 2], y = s.cur[i * 2 + 1];
-        ctx.moveTo(x + s.r, y);
-        ctx.arc(x, y, s.r, 0, 6.2832);
+        const x = D[i * 3], y = D[i * 3 + 1], r = D[i * 3 + 2];
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, 6.2832);
       }
       ctx.fill();
     }
@@ -120,10 +182,10 @@ export default function DotCanvas({
       ctx.lineWidth = 1;
       ctx.strokeRect(Math.round(b.x) + 0.5, Math.round(b.y) + 0.5, Math.round(b.w), Math.round(b.h));
     } else if (s.hover >= 0) {
-      const x = s.cur[s.hover * 2], y = s.cur[s.hover * 2 + 1];
+      const x = D[s.hover * 3], y = D[s.hover * 3 + 1], r = D[s.hover * 3 + 2];
       ctx.strokeStyle = `rgb(${ACCENT})`;
       ctx.lineWidth = 1.5;
-      ctx.strokeRect(Math.round(x - s.r - 4) + 0.5, Math.round(y - s.r - 4) + 0.5, (s.r + 4) * 2, (s.r + 4) * 2);
+      ctx.strokeRect(Math.round(x - r - 4) + 0.5, Math.round(y - r - 4) + 0.5, (r + 4) * 2, (r + 4) * 2);
     }
   }, []);
 
@@ -145,10 +207,39 @@ export default function DotCanvas({
       s.r = s.rFrom + (s.rTo - s.rFrom) * g;
       s.flag = s.flagFrom + (s.flagTo - s.flagFrom) * g;
       s.mix = s.mixFrom + (s.mixTo - s.mixFrom) * ease(Math.min(1, el / FOCUS));
+      if (s.lens !== s.lensTo) {
+        const t = Math.min(1, (now - s.lensStart) / LENS);
+        s.lens = t < 1 ? s.lensFrom + (s.lensTo - s.lensFrom) * ease(t) : s.lensTo;
+        if (t < 1) moving = true;
+      }
       draw();
       s.raf = moving ? requestAnimationFrame(tick.current) : 0;
     };
   }, [draw]);
+
+  // One more frame, unless one is already on its way. A moving mouse asks for this many times
+  // a frame and still costs one draw.
+  const kick = useCallback(() => {
+    const s = S.current;
+    if (s.ready && !s.raf) s.raf = requestAnimationFrame(tick.current);
+  }, []);
+
+  const setLens = useCallback(
+    (to: number) => {
+      const s = S.current;
+      if (s.calm || s.lensTo === to) return;
+      s.lensFrom = s.lens;
+      s.lensTo = to;
+      s.lensStart = performance.now();
+      kick();
+    },
+    [kick]
+  );
+
+  const unmark = useCallback(() => {
+    S.current.marked = false;
+    if (marker.current) marker.current.style.opacity = "0";
+  }, []);
 
   // Start (or re-aim) a move from wherever everything is right now.
   // Starting from the current frame is what lets a new sort interrupt the one still running.
@@ -239,6 +330,75 @@ export default function DotCanvas({
     };
   }, []);
 
+  // The reader. It only picks from the dots the current step is about: the group in focus,
+  // or the wrong ones when those are marked, or all of them.
+  const pool = useMemo(() => {
+    if (!scan) return null;
+    const wrongOnly = VIEWS[view].flagWrong;
+    const pick = (ok: Uint8Array) => {
+      const ids: number[] = [];
+      for (let i = 0; i < N; i++) if (ok[i] && (focus ? focus[i] : wrongOnly ? ROWS[i][3] === 0 : true)) ids.push(i);
+      return ids;
+    };
+    // tidy messages first; a small group may have too few of those, so fall back to any polite one
+    const tidy = pick(TIDY);
+    return tidy.length >= 12 ? tidy : pick(POLITE);
+  }, [scan, view, focus]);
+
+  useEffect(() => {
+    const m = marker.current;
+    if (!pool || !pool.length || !m || !size.W) return;
+    const s = S.current;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0, land = 0, seen = false;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        seen = e.isIntersecting;
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(wrap.current!);
+
+    const hop = () => {
+      // a tapped dot holds the line for a while, then the reader carries on
+      if (s.hover >= 0 && !s.inside && performance.now() - s.hoverAt > HOLD) {
+        s.hover = -1;
+        said.current.onHover?.(null);
+        if (!s.raf) draw();
+      }
+      // it waits while the dots are moving, while somebody is pointing, and while nobody is looking
+      if (!seen || document.hidden || s.inside || s.hover >= 0 || s.down || s.raf) {
+        timer = window.setTimeout(hop, 400);
+        return;
+      }
+      const i = pool[Math.floor(Math.random() * pool.length)];
+      const half = Math.max(8, s.r + 4.5);
+      const spot = `translate3d(${s.cur[i * 2] - half}px,${s.cur[i * 2 + 1] - half}px,0)`;
+      m.style.width = m.style.height = `${half * 2}px`;
+      if (!s.marked) {
+        // it appears in place; only the hops after that glide
+        m.style.transition = "none";
+        m.style.transform = spot;
+        void m.offsetWidth;
+        m.style.transition = "";
+      }
+      m.style.transform = spot;
+      m.style.opacity = "1";
+      // the words change as the marker lands
+      land = window.setTimeout(() => said.current.onScan?.(ROWS[i]), s.marked ? 380 : 0);
+      s.marked = true;
+      timer = window.setTimeout(hop, HOP);
+    };
+    timer = window.setTimeout(hop, 500);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(land);
+      io.disconnect();
+      s.marked = false;
+      m.style.opacity = "0";
+    };
+  }, [pool, size, draw]);
+
   const clear = useCallback(() => {
     const s = S.current;
     if (!s.selN) return;
@@ -256,6 +416,7 @@ export default function DotCanvas({
   };
 
   // Mouse: the nearest dot under the pointer. Touch: the dot you tap.
+  // The lens pushes dots straight away from the pointer, so the nearest one is still the nearest.
   const point = (e: React.PointerEvent) => {
     const s = S.current;
     const { x: mx, y: my } = at(e);
@@ -271,6 +432,8 @@ export default function DotCanvas({
     }
     if (best !== s.hover) {
       s.hover = best;
+      s.hoverAt = performance.now();
+      if (best >= 0) unmark();
       onHover?.(best < 0 ? null : ROWS[best]);
       if (!s.raf) draw();
     }
@@ -286,9 +449,22 @@ export default function DotCanvas({
 
   const onMove = (e: React.PointerEvent) => {
     const s = S.current;
-    if (!s.down) return point(e);
     const p = at(e);
+    if (e.pointerType === "mouse") {
+      // the lens follows the hand directly; only its opening and closing are eased
+      s.px = p.x;
+      s.py = p.y;
+      if (!s.inside) {
+        s.inside = true;
+        unmark();
+      }
+      if (!s.down) setLens(1);
+      if (s.lens > 0) kick();
+    }
+    if (!s.down) return point(e);
     if (!s.brush && Math.hypot(p.x - s.down.x, p.y - s.down.y) < 4) return;
+    // the box picks dots where they really are, so the lens closes while you drag
+    setLens(0);
     const b = {
       x: Math.min(p.x, s.down.x),
       y: Math.min(p.y, s.down.y),
@@ -325,9 +501,12 @@ export default function DotCanvas({
 
   const onLeave = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return; // a tapped dot stays read out
-    S.current.hover = -1;
+    const s = S.current;
+    s.inside = false;
+    s.hover = -1;
+    setLens(0);
     onHover?.(null);
-    if (!S.current.raf) draw();
+    if (!s.raf) draw();
   };
 
   const labels = L?.labels ?? [];
@@ -348,6 +527,7 @@ export default function DotCanvas({
           aria-label={label}
           role="img"
         />
+        {scan && <span ref={marker} aria-hidden className="scan" />}
         {bands &&
           labels.map((l) => (
             <div key={`${view}${l.label}`} className="fade pointer-events-none absolute left-0 flex items-baseline gap-2 text-[12px] leading-[15px]" style={{ top: l.y! }}>

@@ -1,4 +1,5 @@
 import CopyRow from "./CopyRow";
+import Rise from "./Rise";
 import Logo from "@/components/Logo";
 import { SITE } from "@/lib/site";
 
@@ -16,10 +17,10 @@ export default function Contact() {
     <footer id="contact" className="gutter scroll-mt-8 pb-10">
       <h2 className="text-[15px] text-[color:var(--muted)]">Contact</h2>
       <div className="mt-4 grid gap-x-8 gap-y-10 border-t border-[color:var(--line)] pt-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <p className="max-w-[20ch] text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.03em]">
+        <Rise as="p" className="max-w-[20ch] text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.03em]">
           Have data that should become a product?{" "}
           <span className="text-[color:var(--muted)]">I usually reply within a day</span>
-        </p>
+        </Rise>
         <ul className="self-end text-[15px]">
           {LINKS.map((l) => (
             <li key={l.label}>

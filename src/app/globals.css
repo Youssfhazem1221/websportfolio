@@ -105,6 +105,49 @@ body {
   }
 }
 
+/* what is on screen when the page opens comes in once, after the headline */
+.enter {
+  animation: enter 620ms var(--out) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* everything further down waits below its place and rises in the first time it is scrolled to.
+   The waiting state is only set by script, so without script nothing is ever hidden. */
+.rise[data-rise="wait"] {
+  opacity: 0;
+  transform: translateY(22px);
+}
+.rise[data-rise="in"] {
+  transition: opacity 640ms var(--out) var(--d, 0ms), transform 640ms var(--out) var(--d, 0ms);
+}
+
+/* the reader: a square that hops from message to message over the dots */
+.scan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  border: 1.5px solid var(--accent);
+  transition: transform 520ms var(--out), opacity 200ms, width 200ms, height 200ms;
+  will-change: transform;
+}
+
+/* a picture leans in a little under the pointer */
+.zoom {
+  transition: transform 420ms var(--out);
+}
+@media (hover: hover) {
+  .group:hover .zoom {
+    transform: scale(1.025);
+  }
+}
+
 /* one underline that slides between the hero tabs */
 .tab-bar {
   position: absolute;
@@ -136,13 +179,19 @@ body {
     scroll-behavior: auto;
   }
   .word,
-  .fade {
+  .fade,
+  .enter {
     animation: none;
   }
   .tab-bar,
   .press,
+  .zoom,
+  .scan,
   .dots-reveal {
     transition: none;
+  }
+  .group:hover .zoom {
+    transform: none;
   }
   .dots-reveal {
     clip-path: none;

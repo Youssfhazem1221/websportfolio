@@ -18,6 +18,8 @@ type Props = {
   heading?: "h1" | "h2";
   /** the first paint drops the dots in */
   arrive?: boolean;
+  /** while it is on screen and nobody has touched it, it steps through the sorts by itself */
+  autoplay?: boolean;
   className?: string;
 };
 
@@ -26,6 +28,7 @@ export default function SortedHero({
   lead = "2,000 support messages,",
   heading: Heading = "h1",
   arrive = true,
+  autoplay = false,
   className = "min-h-[100svh] pb-6 pt-24 md:pt-28",
 }: Props) {
   const dots = useRef<DotCanvasHandle>(null);
@@ -33,8 +36,43 @@ export default function SortedHero({
   const [row, setRow] = useState<Row | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const view = VIEWS[v];
+  const section = useRef<HTMLElement>(null);
+  // what the visitor is doing, for the autoplay to read: chosen a sort, or holding a dot or a group
+  const hands = useRef({ chose: false, busy: false });
+  useEffect(() => {
+    hands.current.busy = row !== null || picked !== null;
+  });
 
   const clear = useCallback(() => dots.current?.clear(), []);
+  const choose = useCallback((i: number) => {
+    hands.current.chose = true;
+    setV(i);
+  }, []);
+
+  // Until somebody picks a sort, the dots show what the tabs do: one sort after another,
+  // only while the section is on screen, and never while a dot or a group is being read.
+  useEffect(() => {
+    if (!autoplay || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const h = hands.current;
+    let timer = 0;
+    const next = () => {
+      if (h.chose) return;
+      if (!h.busy && !document.hidden) setV((x) => (x + 1) % VIEWS.length);
+      timer = window.setTimeout(next, 3600);
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        clearTimeout(timer);
+        if (e.isIntersecting && !h.chose) timer = window.setTimeout(next, 1800);
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(section.current!);
+    return () => {
+      clearTimeout(timer);
+      io.disconnect();
+    };
+  }, [autoplay]);
 
   // Escape lets go of the picked group
   useEffect(() => {
@@ -46,7 +84,7 @@ export default function SortedHero({
   }, [clear]);
 
   return (
-    <section className={`gutter flex flex-col ${className}`}>
+    <section ref={section} className={`gutter flex flex-col ${className}`}>
       {intro && <p className="mb-6 max-w-[62ch] text-[15px] leading-relaxed text-[color:var(--muted)] md:mb-8 md:text-[17px]">{intro}</p>}
       <Heading className="min-h-[3.12em] max-w-[24ch] text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.035em] sm:min-h-[2.08em]">
         {lead}{" "}
@@ -59,7 +97,7 @@ export default function SortedHero({
         </span>
       </Heading>
 
-      <SortTabs value={v} onChange={setV} hotkeys className="mt-8" />
+      <SortTabs value={v} onChange={choose} hotkeys className="mt-8" />
 
       <DotCanvas
         ref={dots}

@@ -31,15 +31,17 @@ type Props = {
   onClear?: () => void;
   /** what the line says when nothing is pointed at or picked */
   idle: ReactNode;
+  /** the row came from the reader, not from the visitor: it fades in and is not read out loud */
+  auto?: boolean;
   className?: string;
 };
 
 // One line under the dots that puts into words whatever you are pointing at or have picked.
-export default function Readout({ row, picked, onClear, idle, className = "" }: Props) {
+export default function Readout({ row, picked, onClear, idle, auto = false, className = "" }: Props) {
   return (
-    <div aria-live="polite" className={`text-[13px] leading-snug ${className}`}>
+    <div aria-live={auto ? "off" : "polite"} className={`text-[13px] leading-snug ${className}`}>
       {row ? (
-        <p>
+        <p key={auto ? row[0] : "pointed"} className={auto ? "fade" : undefined}>
           <span>“{row[0]}”</span>{" "}
           <span className="mono text-[12px] text-[color:var(--muted)] sm:ml-2">
             {CATS[row[1]].toLowerCase()} / {row[2]} / {URGENCY[row[4]].toLowerCase()} urgency

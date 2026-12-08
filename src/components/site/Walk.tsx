@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import DotCanvas from "@/components/site/dots/DotCanvas";
 import Readout, { Credit, XRAY } from "@/components/site/dots/Readout";
+import Words from "@/components/site/Words";
 import { FACTS, MASKS, MISSES, PILE, RUN, TOPIC, URGENT, VIEWS, WHO, num, type Row } from "@/components/site/dots/data";
 
 // a figure inside a sentence: it stays ink while the words around it step back
@@ -125,6 +126,8 @@ export default function Walk() {
   // 0 is the opening; 1 to 8 are the steps
   const [i, setI] = useState(0);
   const [row, setRow] = useState<Row | null>(null);
+  // the message the reader is on, shown whenever the visitor is not pointing at one
+  const [read, setRead] = useState<Row | null>(null);
   const opening = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -174,13 +177,15 @@ export default function Walk() {
         className="flex min-h-[80svh] flex-col justify-end pb-12 pt-28 md:col-start-1 md:row-start-1 md:min-h-[100svh] md:justify-center md:pb-16 md:pt-24"
       >
         <h1 className="max-w-[20ch] text-[clamp(2.25rem,3.7vw,3.75rem)] font-medium leading-[1.05] tracking-[-0.035em]">
-          I answered support tickets before I analysed them.{" "}
-          <span className="text-[color:var(--muted)]">Now I measure what AI does with them, and build the tools around it.</span>
+          <Words text="I answered support tickets before I analysed them." from={80} />
+          <span className="text-[color:var(--muted)]">
+            <Words text="Now I measure what AI does with them, and build the tools around it." from={360} />
+          </span>
         </h1>
-        <p className="mt-7 max-w-[46ch] text-[17px] leading-relaxed text-[color:var(--muted)]">
+        <p className="enter mt-7 max-w-[46ch] text-[17px] leading-relaxed text-[color:var(--muted)]" style={{ animationDelay: "620ms" }}>
           {`I'm Youssf Hazem, a data analyst and GenAI engineer in Cairo. Here is one small job from start to finish: ${num(FACTS.total)} support messages, sorted by an AI, and then the AI's work checked.`}
         </p>
-        <p className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+        <p className="enter mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[15px]" style={{ animationDelay: "740ms" }}>
           <button onClick={() => go(0)} className="link press cursor-pointer">
             Start scrolling
           </button>
@@ -234,20 +239,22 @@ export default function Walk() {
           focus={i === 0 ? null : step.focus}
           interactive="hover"
           arrive
+          scan
+          onScan={setRead}
           onHover={setRow}
           label={`2,000 support messages, ${VIEWS[step.view].tail}`}
           className="mt-2 min-h-0 flex-1"
         />
         <Readout
-          row={row}
+          row={row ?? read}
+          auto={!row}
           className="mt-2 min-h-[3.4em] border-t border-[color:var(--line)] pt-2 text-[12px] md:min-h-[2.8em] md:text-[13px]"
-          idle={
-            <>
-              One dot is one message from <Credit />. <span className="md:hidden">Tap one to read it</span>
-              <span className="hidden md:inline">Point at one to read it</span>
-            </>
-          }
+          idle="One dot is one message"
         />
+        <p className="mt-1 text-[11px] leading-snug text-[color:var(--muted)] md:text-[12px]">
+          From <Credit />. <span className="md:hidden">Tap a dot to read it</span>
+          <span className="hidden md:inline">Point at a dot to read it</span>
+        </p>
       </div>
 
       <ol ref={list} className="md:col-start-1 md:row-start-2">

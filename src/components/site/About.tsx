@@ -1,4 +1,6 @@
+import CountUp from "./CountUp";
 import DotCount from "./DotCount";
+import Rise from "./Rise";
 import { EDUCATION, FIGURES, ROLES } from "@/data/career";
 
 // Numbers first, then where they came from. No cards: hairlines, and every figure
@@ -13,17 +15,19 @@ const TOOLS = [
 export function Figures() {
   return (
     <dl className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
-      {FIGURES.map((f) => (
-        <div key={f.value} className="border-t border-[color:var(--line)] pt-3">
+      {FIGURES.map((f, i) => (
+        <Rise key={f.value} delay={i * 70} className="border-t border-[color:var(--line)] pt-3">
           <dt className="text-[13px] text-[color:var(--muted)]">{f.unit}</dt>
           <dd>
-            <span className="mt-1 block text-[clamp(2rem,4vw,3.25rem)] font-medium leading-none tracking-[-0.03em] tabular-nums">{f.value}</span>
+            <span className="mt-1 block text-[clamp(2rem,4vw,3.25rem)] font-medium leading-none tracking-[-0.03em] tabular-nums">
+              <CountUp value={f.value} />
+            </span>
             <span className="mt-3 block min-h-[3.9em] max-w-[32ch] text-[14px] leading-snug text-[color:var(--muted)]">{f.note}</span>
             <span className="mt-4 block [--step:5px] sm:[--step:6px] xl:[--step:8px]">
               <DotCount {...f.dots} />
             </span>
           </dd>
-        </div>
+        </Rise>
       ))}
     </dl>
   );
